@@ -15,8 +15,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchOverview } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { useAlerts, useStaff } from "../shell";
-import { ago, Avatar, Card, Empty, Kpi, LineChart, Loading, money } from "../ui";
+import { staffDisplayName, useAlerts, useStaff } from "../shell";
+import { ago, Avatar, Card, count, Empty, Kpi, LineChart, Loading, money, share } from "../ui";
 
 function greeting(): string {
   const hour = new Date().getHours();
@@ -43,28 +43,28 @@ export function OverviewPage() {
       const alerts = [];
       if (result.data.attention > 0) {
         alerts.push({
-          text: `${String(result.data.attention)} accounts need attention`,
+          text: `${count(result.data.attention)} accounts need attention`,
           detail: "Found by the account check",
           page: "customers",
         });
       }
       if (result.data.pastDue > 0) {
         alerts.push({
-          text: `${String(result.data.pastDue)} failed payments`,
+          text: `${count(result.data.pastDue)} failed payments`,
           detail: "Stripe is retrying",
           page: "customers",
         });
       }
       if (result.data.staffWithoutSecondFactor > 0) {
         alerts.push({
-          text: `${String(result.data.staffWithoutSecondFactor)} staff without a passkey or two-factor`,
+          text: `${count(result.data.staffWithoutSecondFactor)} staff without a passkey or two-factor`,
           detail: "Team & access",
           page: "team",
         });
       }
       if (result.data.staleStaff > 0) {
         alerts.push({
-          text: `${String(result.data.staleStaff)} staff account${result.data.staleStaff === 1 ? "" : "s"} unused for 60+ days`,
+          text: `${count(result.data.staleStaff)} staff account${result.data.staleStaff === 1 ? "" : "s"} unused for 60+ days`,
           detail: "Remove access you don’t need",
           page: "team",
         });
@@ -85,27 +85,27 @@ export function OverviewPage() {
   const todo = [
     data.attention > 0 && {
       icon: Users,
-      text: `${String(data.attention)} accounts need attention`,
+      text: `${count(data.attention)} accounts need attention`,
       href: "/admin/customers",
     },
     data.pastDue > 0 && {
       icon: CardIcon,
-      text: `${String(data.pastDue)} failed payments`,
+      text: `${count(data.pastDue)} failed payments`,
       href: "/admin/customers",
     },
     data.openReports > 0 && {
       icon: Inbox,
-      text: `${String(data.openReports)} reported pages open`,
+      text: `${count(data.openReports)} reported pages open`,
       href: "/app/admin",
     },
     data.staffWithoutSecondFactor > 0 && {
       icon: Shield,
-      text: `${String(data.staffWithoutSecondFactor)} staff without a passkey or two-factor`,
+      text: `${count(data.staffWithoutSecondFactor)} staff without a passkey or two-factor`,
       href: "/admin/team",
     },
     data.staleStaff > 0 && {
       icon: KeyRound,
-      text: `${String(data.staleStaff)} staff account${data.staleStaff === 1 ? "" : "s"} unused for 60+ days: remove access`,
+      text: `${count(data.staleStaff)} staff account${data.staleStaff === 1 ? "" : "s"} unused for 60+ days: remove access`,
       href: "/admin/team",
     },
   ].filter((entry): entry is Exclude<typeof entry, false> => Boolean(entry));
@@ -121,11 +121,11 @@ export function OverviewPage() {
             letterSpacing: "-.02em",
           }}
         >
-          {greeting()}, {staff.email.split("@")[0]}
+          {greeting()}, {staffDisplayName(staff).split(/\s+/)[0]}
         </div>
         <div className="muted">
-          {data.liveSessions} {data.liveSessions === 1 ? "person is" : "people are"} browsing right
-          now. {data.accounts} accounts, {data.teams} organisations.
+          {count(data.liveSessions)} {data.liveSessions === 1 ? "person is" : "people are"} browsing
+          right now. {count(data.accounts)} accounts, {count(data.teams)} organisations.
         </div>
       </div>
       <div className="g4 grid">
@@ -148,12 +148,12 @@ export function OverviewPage() {
         />
         <Kpi
           label="Paying accounts"
-          value={String(data.payingAccounts)}
-          note={`${String(Math.round((data.payingAccounts / Math.max(1, data.accounts)) * 100))}% of ${String(data.accounts)} accounts pay`}
+          value={count(data.payingAccounts)}
+          note={`${share(data.payingAccounts, data.accounts)} of ${count(data.accounts)} accounts pay`}
         />
         <Kpi
           label="Live sessions"
-          value={`${String(data.liveSessions)} / ${String(data.liveSessionLimit)}`}
+          value={`${count(data.liveSessions)} / ${count(data.liveSessionLimit)}`}
           note="cloud browsers running now"
         />
       </div>
@@ -213,18 +213,16 @@ export function OverviewPage() {
         <Dept
           icon={Users}
           name="Customers"
-          big={`${String(data.joined30d)} joined in 30 days`}
-          small={`${String(data.active7d)} active this week`}
+          big={`${count(data.joined30d)} joined in 30 days`}
+          small={`${count(data.active7d)} active this week`}
           href="/admin/customers"
         />
         <Dept
           icon={CardIcon}
           name="Billing"
-          big={`${String(data.pastDue)} failed payments`}
+          big={`${count(data.pastDue)} failed payments`}
           small={
-            data.stripeConfigured
-              ? `${String(data.payingAccounts)} paying`
-              : "Stripe not configured"
+            data.stripeConfigured ? `${count(data.payingAccounts)} paying` : "Stripe not configured"
           }
           href="/admin/settings"
           tone={data.pastDue ? "dn" : "up"}
@@ -232,29 +230,29 @@ export function OverviewPage() {
         <Dept
           icon={Building2}
           name="Organisations"
-          big={`${String(data.teams)} organisations`}
+          big={`${count(data.teams)} organisations`}
           small={data.largestTeams[0] ? `Largest: ${data.largestTeams[0].name}` : "None yet"}
           href="/admin/orgs"
         />
         <Dept
           icon={Server}
           name="Technical"
-          big={`${String(data.liveSessions)} live sessions`}
-          small={`of ${String(data.liveSessionLimit)} the installation allows`}
+          big={`${count(data.liveSessions)} live sessions`}
+          small={`of ${count(data.liveSessionLimit)} the installation allows`}
           href="/app/admin"
         />
         <Dept
           icon={Shield}
           name="Security"
-          big={`${String(data.staffWithoutSecondFactor)} staff without 2FA`}
-          small={`${String(data.openReports)} reported pages`}
+          big={`${count(data.staffWithoutSecondFactor)} staff without 2FA`}
+          small={`${count(data.openReports)} reported pages`}
           href="/admin/team"
           tone={data.staffWithoutSecondFactor ? "dn" : "up"}
         />
         <Dept
           icon={Bell}
           name="Audit"
-          big={`${String(data.recentActions.length)} recent actions`}
+          big={`${count(data.recentActions.length)} recent actions`}
           small="Every staff action is logged"
           href="/admin/audit"
         />

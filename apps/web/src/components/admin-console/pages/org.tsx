@@ -88,7 +88,7 @@ export function OrganisationPage({ id }: { id: string }) {
         <Card title="Policies">
           <div className="infobox" style={{ margin: 0 }}>
             Brawzer has no organisation policies yet (extensions, regions, downloads, clipboard).
-            Members get the same browser as everyone. This is planned, not built.
+            Members get the same browser as everyone.
           </div>
         </Card>
       </div>

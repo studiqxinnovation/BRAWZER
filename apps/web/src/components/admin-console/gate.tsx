@@ -1,9 +1,10 @@
-import { adminPageByKey, canSee, isStaffRole } from "@brawzer/contracts";
+import { adminPageByKey, canSee, isStaffRole, needsSecondFactor } from "@brawzer/contracts";
 import { Lock } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { staffSignInAgain } from "@/lib/server-api";
 import { getSession } from "@/lib/session";
+import { getStaffAccess } from "@/lib/staff-access";
 import { RefusedPageNotice } from "./refused";
 
 /**
@@ -25,6 +26,8 @@ async function Gate({ page, children }: { page: string; children: ReactNode }) {
   if (session.kind !== "ok") notFound();
   const role = session.data.account.role;
   if (!isStaffRole(role)) notFound();
+  const access = await getStaffAccess();
+  if (access.kind === "ok" && needsSecondFactor(access.data)) redirect("/admin/secure");
   if (!canSee(role, page)) {
     const title = adminPageByKey(page)?.title ?? page;
     return (

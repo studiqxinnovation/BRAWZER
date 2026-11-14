@@ -18,6 +18,14 @@ import { StaffAuditService } from "./audit.service.js";
 
 const PERMISSION = "brawzer:staff-permission";
 
+const BEFORE_SECOND_FACTOR = "brawzer:staff-before-second-factor";
+
+/**
+ * A route staff may reach before they have a second factor: only what the
+ * console needs to tell them to set one up. Still staff only.
+ */
+export const BeforeSecondFactor = () => SetMetadata(BEFORE_SECOND_FACTOR, true);
+
 /** The permission a console route needs, from the one table in the contracts. */
 export const Permission = (permission: StaffPermission) => SetMetadata(PERMISSION, permission);
 
@@ -45,7 +53,15 @@ export class StaffGuard implements CanActivate {
     if (!isStaffRole(role)) {
       throw new ApiException("forbidden", 403, "This needs a member of staff.");
     }
-    if (this.config.staffSecondFactorRequired && !(await this.hasSecondFactor(auth.user.id))) {
+    const early = this.reflector.getAllAndOverride<boolean | undefined>(BEFORE_SECOND_FACTOR, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (
+      !early &&
+      this.config.staffSecondFactorRequired &&
+      !(await this.hasSecondFactor(auth.user.id))
+    ) {
       throw new ApiException(
         "forbidden",
         403,
@@ -70,6 +86,12 @@ export class StaffGuard implements CanActivate {
   }
 
   async hasSecondFactor(userId: string): Promise<boolean> {
+    const { passkeys, authenticator } = await this.secondFactors(userId);
+    return passkeys > 0 || authenticator;
+  }
+
+  /** The account's own second factors: its passkeys, and a confirmed authenticator app. */
+  async secondFactors(userId: string): Promise<{ passkeys: number; authenticator: boolean }> {
     const [[passkeys], [factors]] = await Promise.all([
       this.database.db
         .select({ count: count() })
@@ -82,6 +104,6 @@ export class StaffGuard implements CanActivate {
           and(eq(schema.totpFactors.userId, userId), isNotNull(schema.totpFactors.confirmedAt)),
         ),
     ]);
-    return (passkeys?.count ?? 0) > 0 || (factors?.count ?? 0) > 0;
+    return { passkeys: passkeys?.count ?? 0, authenticator: (factors?.count ?? 0) > 0 };
   }
 }

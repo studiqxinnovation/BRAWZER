@@ -4,7 +4,7 @@ import type { Finance } from "@brawzer/contracts";
 import { useEffect, useState } from "react";
 import { fetchFinance } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { Card, Loading, money } from "../ui";
+import { Card, count, Loading, money } from "../ui";
 
 /** Finance reports: monthly revenue movements from Brawzer's own subscription records. */
 export function FinancePage() {
@@ -30,6 +30,8 @@ export function FinancePage() {
   if (error) return <div className="warnbox">{error}</div>;
   if (!data) return <Loading what="finance" />;
   const m = (amount: number) => money(amount, data.currency);
+  /* The file carries pounds and pence (12.50), the way an accountant reads them. */
+  const major = (amount: number) => (amount / 100).toFixed(2);
   const exportCsv = () => {
     const rows = [
       [
@@ -45,12 +47,12 @@ export function FinancePage() {
       ],
       ...data.months.map((month) => [
         month.month,
-        month.start,
-        month.newAmount,
-        month.upgrades,
-        month.downgrades,
-        -month.lostAmount,
-        month.end,
+        major(month.start),
+        major(month.newAmount),
+        major(month.upgrades),
+        major(month.downgrades),
+        major(-month.lostAmount),
+        major(month.end),
         month.newCount,
         month.lostCount,
       ]),
@@ -69,9 +71,9 @@ export function FinancePage() {
     <>
       <div className="row" style={{ marginBottom: 14 }}>
         <span className="muted sm">
-          For your accountant. Amounts are monthly recurring revenue in minor units of{" "}
-          {data.currency.toUpperCase()}, from the plans’ prices; Stripe’s own reports hold the
-          actual charges, fees and tax.
+          For your accountant. Amounts are monthly recurring revenue in{" "}
+          {data.currency.toUpperCase()}, worked out from the plans’ prices; Stripe’s own reports
+          hold the actual charges, fees and tax.
         </span>
         <button type="button" className="btn sm" style={{ marginLeft: "auto" }} onClick={exportCsv}>
           Download CSV
@@ -129,7 +131,7 @@ export function FinancePage() {
             New, Upgrades, Downgrades and Lost come from the subscription events Brawzer recorded.
             “Changes not valued” are plan changes recorded before Brawzer kept the previous plan.
             {data.setByHand > 0 &&
-              ` ${String(data.setByHand)} paid plans are set by hand and bring in nothing here.`}
+              ` ${count(data.setByHand)} paid plans are set by hand and bring in nothing here.`}
           </div>
         </Card>
         <Card title="Tax, fees and cash">

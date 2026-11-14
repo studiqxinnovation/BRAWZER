@@ -40,7 +40,16 @@ function groupKey(secret: string): string {
   return secret.replace(/(.{4})/g, "$1 ").trim();
 }
 
-function RecoveryCodes({ codes, onDone }: { codes: readonly string[]; onDone: () => void }) {
+export function RecoveryCodes({
+  codes,
+  onDone,
+  compact = false,
+}: {
+  codes: readonly string[];
+  onDone: () => void;
+  /** Two columns at every width, for a narrow panel. */
+  compact?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-4">
       <FormMessage tone="success" title="Save your recovery codes">
@@ -49,7 +58,7 @@ function RecoveryCodes({ codes, onDone }: { codes: readonly string[]; onDone: ()
       </FormMessage>
       <ol
         aria-label="Recovery codes"
-        className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border border-line bg-canvas-subtle p-4 font-mono text-callout text-ink sm:grid-cols-5"
+        className={`grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg border border-line bg-canvas-subtle p-4 font-mono text-callout text-ink ${compact ? "" : "sm:grid-cols-5"}`}
       >
         {codes.map((code) => (
           <li key={code}>{code}</li>
@@ -62,7 +71,7 @@ function RecoveryCodes({ codes, onDone }: { codes: readonly string[]; onDone: ()
   );
 }
 
-function SetupPanel({
+export function SetupPanel({
   setup,
   sharedComputer,
   onEnabled,

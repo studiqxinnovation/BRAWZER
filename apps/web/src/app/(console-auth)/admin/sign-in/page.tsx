@@ -33,6 +33,26 @@ async function Notice({ searchParams }: Pick<PageProps<"/admin/sign-in">, "searc
       </div>
     );
   }
+  if (params.signed_out === "idle") {
+    return (
+      <div className="vault-notice" role="status">
+        <div>
+          <b>Signed out</b>
+          Nobody used the console for a while, so it closed itself. Sign in again to continue.
+        </div>
+      </div>
+    );
+  }
+  if (typeof params.signed_out === "string") {
+    return (
+      <div className="vault-notice" role="status">
+        <div>
+          <b>Signed out</b>
+          You’ve left the console. Nothing from it is kept on this computer.
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="vault-notice" role="note">
       <div>

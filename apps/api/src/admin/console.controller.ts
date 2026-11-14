@@ -30,6 +30,8 @@ import {
   reasonRequestSchema,
   type RevealResponse,
   revealResponseSchema,
+  type StaffAccess,
+  staffAccessSchema,
   type StaffActionList,
   staffActionListSchema,
   staffActionQuerySchema,
@@ -40,6 +42,7 @@ import {
   staffNoteRequestSchema,
   staffNoteSchema,
   staffRoleRequestSchema,
+  staffRoleSchema,
   adminSetPlanRequestSchema,
   type DriveFile,
 } from "@brawzer/contracts";
@@ -75,10 +78,12 @@ import { RecentAuthGuard } from "../auth/recent-auth.guard.js";
 import { CurrentAuth, SessionGuard } from "../auth/session.guard.js";
 import type { AuthContext } from "../auth/session.service.js";
 import { requestMeta } from "../common/request-meta.js";
+import { APP_CONFIG } from "../config/config.module.js";
+import type { AppConfig } from "../config/env.js";
 import { StaffAuditService } from "./audit.service.js";
 import { CompanyService } from "./company.service.js";
 import { CustomersService } from "./customers.service.js";
-import { Permission, StaffGuard } from "./staff.guard.js";
+import { BeforeSecondFactor, Permission, StaffGuard } from "./staff.guard.js";
 
 const idSchema = z.uuid({ error: "That isn’t a valid ID." });
 const notesSchema = z.array(staffNoteSchema);
@@ -100,7 +105,27 @@ export class ConsoleController {
     @Inject(CustomersService) private readonly customers: CustomersService,
     @Inject(CompanyService) private readonly company: CompanyService,
     @Inject(StaffAuditService) private readonly audit: StaffAuditService,
+    @Inject(StaffGuard) private readonly staffGuard: StaffGuard,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
+
+  /* ── The door ── */
+
+  @Get("access")
+  @BeforeSecondFactor()
+  @SerializeOptions({ schema: staffAccessSchema })
+  @ApiOperation({
+    summary: "Whether the console is open to this member of staff, and what is missing if not",
+  })
+  @ApiOkResponse({ standardSchema: staffAccessSchema })
+  async access(@CurrentAuth() auth: AuthContext): Promise<StaffAccess> {
+    const { passkeys, authenticator } = await this.staffGuard.secondFactors(auth.user.id);
+    return {
+      // StaffGuard has already turned everyone else away.
+      role: staffRoleSchema.parse(auth.user.role),
+      secondFactor: { required: this.config.staffSecondFactorRequired, passkeys, authenticator },
+    };
+  }
 
   /* ── Company ── */
 

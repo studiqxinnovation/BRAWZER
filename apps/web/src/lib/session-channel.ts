@@ -57,14 +57,18 @@ export function onSessionMessage(listener: (message: SessionMessage) => void): (
   };
 }
 
+/** The admin console has its own door: staff who leave it come back to it. */
+const isConsolePath = (path?: string) => path === "/admin" || path?.startsWith("/admin/") === true;
+
 export function signInPathFor(reason: SignOutReason, from?: string): string {
-  if (reason === "user") return "/sign-in?signed_out=1";
-  if (reason === "switch") return "/sign-in?signed_out=switch";
-  if (reason === "idle") return "/sign-in?signed_out=idle";
-  if (reason === "deleted") return "/sign-in?signed_out=deleted";
-  if (reason === "wiped") return "/sign-in?signed_out=wiped";
+  const door = isConsolePath(from) ? "/admin/sign-in" : "/sign-in";
+  if (reason === "user") return `${door}?signed_out=1`;
+  if (reason === "switch") return `${door}?signed_out=switch`;
+  if (reason === "idle") return `${door}?signed_out=idle`;
+  if (reason === "deleted") return `${door}?signed_out=deleted`;
+  if (reason === "wiped") return `${door}?signed_out=wiped`;
   const params = new URLSearchParams({ expired: "1", ...(from ? { next: from } : {}) });
-  return `/sign-in?${params.toString()}`;
+  return `${door}?${params.toString()}`;
 }
 
 /**

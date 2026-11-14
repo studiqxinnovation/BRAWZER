@@ -4,7 +4,7 @@ import type { Growth } from "@brawzer/contracts";
 import { useEffect, useState } from "react";
 import { fetchGrowth } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { Bars, Card, Kpi, LineChart, Loading, money, percent } from "../ui";
+import { Bars, Card, count, Kpi, LineChart, Loading, money, share } from "../ui";
 
 /** Growth and retention: sign-ups, activation, the funnel and retention by month, from the database. */
 export function GrowthPage() {
@@ -50,7 +50,7 @@ export function GrowthPage() {
       <div className="g4 grid">
         <Kpi
           label="Sign-ups this month"
-          value={String(thisMonth?.signUps ?? 0)}
+          value={count(thisMonth?.signUps ?? 0)}
           note={
             change === null
               ? "Nothing to compare with"
@@ -60,18 +60,18 @@ export function GrowthPage() {
         />
         <Kpi
           label="Activation"
-          value={`${String(percent(funnel.openedBrowser, funnel.signedUp))}%`}
+          value={share(funnel.openedBrowser, funnel.signedUp)}
           note="opened a cloud browser, of the last 12 months’ sign-ups"
         />
         <Kpi
           label="Free → paid"
-          value={`${String(percent(funnel.paying, funnel.signedUp))}%`}
+          value={share(funnel.paying, funnel.signedUp)}
           note="of the last 12 months’ sign-ups"
         />
         <Kpi
           label="Subscriptions ended this month"
-          value={String(churnedThisMonth)}
-          note={`${String(thisMonth?.converted ?? 0)} started`}
+          value={count(churnedThisMonth)}
+          note={`${count(thisMonth?.converted ?? 0)} started`}
           tone={churnedThisMonth > (thisMonth?.converted ?? 0) ? "dn" : "up"}
         />
       </div>
@@ -97,7 +97,6 @@ export function GrowthPage() {
           <div className="funnel">
             {steps.map((step, index) => {
               const first = steps[0]?.[1] ?? 0;
-              const previous = steps[index - 1]?.[1] ?? 0;
               return (
                 <div key={step[0]}>
                   <div
@@ -107,12 +106,12 @@ export function GrowthPage() {
                       opacity: 1 - index * 0.13,
                     }}
                   >
-                    {step[1].toLocaleString()}
+                    {count(step[1])}
                   </div>
                   <span className="sm">
                     {step[0]}
                     {index > 0 && (
-                      <span className="muted"> ({String(percent(step[1], previous))}%)</span>
+                      <span className="muted"> ({share(step[1], first)} of sign-ups)</span>
                     )}
                   </span>
                 </div>

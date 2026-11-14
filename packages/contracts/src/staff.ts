@@ -409,6 +409,29 @@ export const staffListSchema = z.object({
 });
 export type StaffList = z.infer<typeof staffListSchema>;
 
+/**
+ * What the console needs to know before it opens for a member of staff: the
+ * role, and whether the account has the second factor this installation asks
+ * of staff. Answered even when the factor is missing, so the console can say
+ * what to set up instead of refusing every page.
+ */
+export const staffAccessSchema = z.object({
+  role: staffRoleSchema,
+  secondFactor: z.object({
+    /** Whether this installation turns staff without one away. */
+    required: z.boolean(),
+    passkeys: z.number().int().nonnegative(),
+    authenticator: z.boolean(),
+  }),
+});
+export type StaffAccess = z.infer<typeof staffAccessSchema>;
+
+/** Whether the console is closed to this member of staff until they add a passkey or an authenticator. */
+export const needsSecondFactor = (access: StaffAccess): boolean =>
+  access.secondFactor.required &&
+  access.secondFactor.passkeys === 0 &&
+  !access.secondFactor.authenticator;
+
 export const staffInviteRequestSchema = z.object({
   email: z.email({ error: "Enter a valid email address." }).trim().toLowerCase(),
   role: staffRoleSchema.exclude(["admin"]),

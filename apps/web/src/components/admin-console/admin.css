@@ -42,6 +42,9 @@
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
+    /* The prototype's own leading, not the site's fixed 24px, which pulls
+       wrapped small print apart. Longer text asks for 1.5 where it's set. */
+    line-height: normal;
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     display: grid;
@@ -106,6 +109,11 @@
     --side: rgba(28, 28, 30, 0.75);
     --shadow: none;
   }
+  /* A dialog's surface carries the console's scope, not its page layout. */
+  .adm.adm-pop {
+    display: block;
+    min-height: 0;
+  }
   .adm *,
   .adm *::before,
   .adm *::after {
@@ -125,6 +133,12 @@
   }
   .adm a:hover {
     text-decoration: underline;
+  }
+  /* A link inside a sentence is told apart by more than its colour. */
+  .adm .muted a,
+  .adm .infobox a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* ── Sidebar ── */
@@ -149,7 +163,17 @@
     font-size: 16px;
     padding: 4px 8px 14px;
   }
+  .adm-brand a,
+  .adm-brand a:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
   .adm-brand small {
+    flex: none;
     font-weight: 500;
     color: var(--sub);
     font-size: 12px;
@@ -158,6 +182,7 @@
     border-radius: 6px;
     padding: 1px 6px;
   }
+  /* Who is signed in: opens their account and the way out. */
   .adm-role {
     width: 100%;
     display: flex;
@@ -169,20 +194,36 @@
     border: 1px solid var(--line);
     text-align: left;
     margin-bottom: 14px;
+    cursor: pointer;
   }
-  .adm-role b {
+  .adm-role:hover {
+    background: var(--hover);
+  }
+  .adm-role:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .adm-role .who {
+    flex: 1;
+    min-width: 0;
+  }
+  .adm-role .who b,
+  .adm-role .who span {
     display: block;
-    font-size: 13px;
-    font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .adm-role div {
-    min-width: 0;
+  .adm-role .who b {
+    font-size: 13px;
+    font-weight: 600;
   }
-  .adm-role span {
+  .adm-role .who span {
     font-size: 12px;
+    color: var(--sub);
+  }
+  .adm-role > svg {
+    flex: none;
     color: var(--sub);
   }
   .adm-nav-h {

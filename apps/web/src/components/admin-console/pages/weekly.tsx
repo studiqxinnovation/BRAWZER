@@ -1,7 +1,7 @@
 "use client";
 
 import type { WeeklyPreview, WeeklySettings } from "@brawzer/contracts";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { fetchWeekly, sendWeeklyTest, setWeekly } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
 import { useStaff } from "../shell";
@@ -60,10 +60,10 @@ export function WeeklyPage() {
           </p>
           <dl className="kv">
             {data.facts.map(([label, value]) => (
-              <>
-                <dt key={`${label}-k`}>{label}</dt>
-                <dd key={`${label}-v`}>{value}</dd>
-              </>
+              <Fragment key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </Fragment>
             ))}
           </dl>
         </div>
