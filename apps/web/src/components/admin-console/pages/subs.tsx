@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fetchSubscriptions } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { ago, Avatar, fdate, Kpi, Loading, money, Pill, Tabs } from "../ui";
+import { ago, Avatar, count, fdate, Kpi, Loading, money, Pill, Tabs } from "../ui";
 
 const VIEW_LABEL: Record<SubscriptionView, string> = {
   all: "All subscriptions",
@@ -69,25 +69,25 @@ export function SubscriptionsPage() {
       <div className="g4 grid" style={{ marginBottom: 16 }}>
         <Kpi
           label="Paying subscriptions"
-          value={String(data.counts.all)}
+          value={count(data.counts.all)}
           note={
-            data.setByHand ? `plus ${String(data.setByHand)} paid plans set by hand` : "from Stripe"
+            data.setByHand ? `plus ${count(data.setByHand)} paid plans set by hand` : "from Stripe"
           }
         />
         <Kpi
           label="Payments failing"
-          value={String(data.counts.past_due)}
+          value={count(data.counts.past_due)}
           note={`${money(data.atRisk.amount, data.atRisk.currency)} a month at risk`}
           tone={data.counts.past_due > 0 ? "dn" : null}
         />
         <Kpi
           label="Trials"
-          value={String(data.counts.trialing)}
+          value={count(data.counts.trialing)}
           note="card on file, not yet charged"
         />
         <Kpi
           label="Cancelling"
-          value={String(data.counts.cancelling)}
+          value={count(data.counts.cancelling)}
           note="end at the period’s end"
         />
       </div>

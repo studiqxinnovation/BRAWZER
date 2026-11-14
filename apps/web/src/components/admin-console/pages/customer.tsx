@@ -1379,7 +1379,8 @@ function PrivacyTab({ id, version }: { id: string; version: number }) {
               ))
             )}
             <div className="muted sm" style={{ marginTop: 14 }}>
-              Privacy requests with their one-month deadline come with Security & compliance (11.5).
+              Privacy requests, with their one-month deadline, are handled on the{" "}
+              <Link href="/admin/privacy">Privacy requests</Link> page.
             </div>
           </Card>
         </div>

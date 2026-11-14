@@ -192,8 +192,8 @@ export function TeamPage() {
             </table>
           </div>
           <div className="muted sm" style={{ padding: "10px 20px 16px" }}>
-            Refund and credit limits come with Billing (11.3). The founder is set by the
-            installation’s ADMIN_EMAILS.
+            Refunds above a role’s limit wait in Approvals for the founder. The founder’s account is
+            fixed when Brawzer is set up on its servers; it can’t be changed from here.
           </div>
         </Card>
       </div>

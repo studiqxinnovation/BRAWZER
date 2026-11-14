@@ -4,7 +4,7 @@ import type { AdminSettings } from "@brawzer/contracts";
 import { useEffect, useState } from "react";
 import { fetchSettings } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { Card, fsize, Loading, money, Pill, Tabs } from "../ui";
+import { Card, count, fsize, Loading, money, Pill, Tabs } from "../ui";
 
 type Tab = "plans" | "services" | "company";
 
@@ -87,16 +87,16 @@ export function SettingsPage() {
                         ? "—"
                         : `${String(plan.limits.teamMembers)} people`}
                     </td>
-                    <td>{plan.accounts}</td>
+                    <td>{count(plan.accounts)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="infobox" style={{ marginTop: 14 }}>
-            Plans and limits come from the installation’s BILLING_PLANS and prices from Stripe. They
-            aren’t edited here: a change is a configuration change, rolled out with a release, and
-            existing customers are told in advance.
+            Plans and limits are part of Brawzer’s server setup, and prices come from Stripe. They
+            aren’t edited here: a change is rolled out with a release, and existing customers are
+            told in advance.
           </div>
         </>
       )}
@@ -139,7 +139,9 @@ export function SettingsPage() {
             <dd>Brawzer</dd>
             <dt>Founders</dt>
             <dd>
-              {data.adminEmails.length ? data.adminEmails.join(", ") : "None named in ADMIN_EMAILS"}
+              {data.adminEmails.length
+                ? data.adminEmails.join(", ")
+                : "None named in the server setup"}
             </dd>
             <dt>Company</dt>
             <dd className="muted">

@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fetchCustomers } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { ago, Avatar, Kpi, Loading, money, Pill, StatusPill, Tabs } from "../ui";
+import { ago, Avatar, count, Kpi, Loading, money, Pill, StatusPill, Tabs } from "../ui";
 
 const VIEW_LABELS: Record<CustomerView, string> = {
   all: "All",
@@ -77,21 +77,21 @@ export function CustomersPage() {
         <div className="g4 grid" style={{ marginBottom: 16 }}>
           <Kpi
             label="Accounts"
-            value={String(counts.accounts)}
-            note={`${String(counts.joined30d)} joined in the last 30 days`}
+            value={count(counts.accounts)}
+            note={`${count(counts.joined30d)} joined in the last 30 days`}
           />
           <Kpi
             label="Active this week"
-            value={String(counts.active7d)}
+            value={count(counts.active7d)}
             note="signed in during the last 7 days"
           />
           <Kpi
             label="Need attention"
-            value={String(counts.attention)}
+            value={count(counts.attention)}
             note="found by the account check"
             tone={counts.attention ? "dn" : null}
           />
-          <Kpi label="Staff" value={String(counts.views.staff)} note="accounts with a role here" />
+          <Kpi label="Staff" value={count(counts.views.staff)} note="accounts with a role here" />
         </div>
       )}
       <Tabs
@@ -120,7 +120,7 @@ export function CustomersPage() {
             }}
           />
           <span className="muted sm" style={{ marginLeft: "auto" }}>
-            {current ? `${String(current.customers.length)} customers` : ""}
+            {current ? `${count(current.customers.length)} customers` : ""}
           </span>
         </div>
         {error ? (

@@ -387,8 +387,8 @@ function Conversation({
       )}
       {ticket.category === "privacy" && (
         <div className="infobox">
-          Privacy requests have a legal one-month deadline. Note the date here; the privacy request
-          pages come with 11.5.
+          Privacy requests have a legal one-month deadline. Log it on the{" "}
+          <Link href="/admin/privacy">Privacy requests</Link> page so the deadline is tracked.
         </div>
       )}
       <div>

@@ -6,7 +6,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@brawzer/ui/components/dialog";
-import { type ReactNode, type SubmitEvent, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, type SubmitEvent, useId, useState } from "react";
 
 /* ── Formatting ── */
 
@@ -89,6 +89,18 @@ export function money(amount: number, currency: string, cents = false): string {
 
 export const percent = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 100) : 0;
+
+/** A count as people write it: 15,071. */
+export const count = (value: number) => value.toLocaleString("en-GB");
+
+/** A share that never rounds something real down to nothing: 0%, <1%, 37%. */
+export function share(part: number, whole: number): string {
+  if (whole <= 0 || part <= 0) return "0%";
+  const value = Math.min(100, Math.round((part / whole) * 100));
+  return value === 0 ? "<1%" : `${String(value)}%`;
+}
+
+const compact = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
 
 /* ── Pieces ── */
 
@@ -225,7 +237,9 @@ export function Tabs<Key extends string>({
           }}
         >
           {tab.label}
-          {tab.count !== undefined && tab.count !== null && <span className="ct">{tab.count}</span>}
+          {tab.count !== undefined && tab.count !== null && (
+            <span className="ct">{count(tab.count)}</span>
+          )}
         </button>
       ))}
     </div>
@@ -268,7 +282,7 @@ export function LineChart({
   const n = first.points.length;
   const X = (i: number) => P + (i * (W - P * 2)) / (n - 1);
   const Y = (v: number) => H - P - ((v - min) / (max - min || 1)) * (H - P * 2);
-  const label = format ?? ((v: number) => String(Math.round(v)));
+  const label = format ?? ((v: number) => compact.format(Math.round(v)));
   return (
     <>
       <svg
@@ -358,6 +372,18 @@ export function Bars({
 
 /* ── Dialogs: the prototype's confirm box and form, drawn with the UI kit's dialog ── */
 
+/**
+ * A dialog's surface, for the console. Dialogs are drawn outside the page
+ * (in a portal), so the surface itself carries the console's scope: without
+ * it none of the console's buttons, fields or colours reach what's inside.
+ */
+export function ConsoleDialogContent({
+  className = "",
+  ...props
+}: ComponentProps<typeof DialogContent>) {
+  return <DialogContent data-theme="light" className={`adm adm-pop ${className}`} {...props} />;
+}
+
 export function ReasonDialog({
   open,
   onOpenChange,
@@ -415,7 +441,7 @@ export function ReasonDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="adm-modal w-[min(460px,92vw)]">
+      <ConsoleDialogContent className="adm-modal w-[min(460px,92vw)]">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{text}</DialogDescription>
         <form method="post" onSubmit={submit} className="stack" style={{ marginTop: 14 }}>
@@ -466,7 +492,7 @@ export function ReasonDialog({
             </button>
           </div>
         </form>
-      </DialogContent>
+      </ConsoleDialogContent>
     </Dialog>
   );
 }
@@ -532,7 +558,7 @@ export function FormDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent
+      <ConsoleDialogContent
         className={`adm-modal ${fields.length > 4 ? "w-[min(620px,94vw)]" : "w-[min(460px,92vw)]"}`}
       >
         <DialogTitle>{title}</DialogTitle>
@@ -602,7 +628,7 @@ export function FormDialog({
             </button>
           </div>
         </form>
-      </DialogContent>
+      </ConsoleDialogContent>
     </Dialog>
   );
 }

@@ -71,8 +71,7 @@ export function FleetPage() {
       >
         <div className="muted sm" style={{ marginBottom: 14 }}>
           Brawzer runs where it is installed: one region, the hosts below. Adding or draining hosts
-          is a hosting change (BROWSER_RUNTIME_HOSTS), not a button here, because there is no
-          provider API behind it.
+          is done with the hosting provider and a release, so there is no button for it here.
         </div>
         <div className="g3 grid">
           {data.hosts.map((host) => (

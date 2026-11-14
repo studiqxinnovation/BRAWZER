@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fetchOrganisations } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
-import { ago, Avatar, fdate, HBar, Kpi, Loading, within } from "../ui";
+import { ago, Avatar, count, fdate, HBar, Kpi, Loading, within } from "../ui";
 
 /** Every team: members, plan, renewal, as the prototype's Organisations page has it. */
 export function OrganisationsPage() {
@@ -37,20 +37,20 @@ export function OrganisationsPage() {
       <div className="g4 grid" style={{ marginBottom: 16 }}>
         <Kpi
           label="Organisations"
-          value={String(organisations.length)}
+          value={count(organisations.length)}
           note="teams on this installation"
         />
         <Kpi
           label="Seats in use"
-          value={String(organisations.reduce((sum, org) => sum + org.members, 0))}
-          note={`of ${String(organisations.reduce((sum, org) => sum + org.memberLimit, 0))} their plans allow`}
+          value={count(organisations.reduce((sum, org) => sum + org.members, 0))}
+          note={`of ${count(organisations.reduce((sum, org) => sum + org.memberLimit, 0))} their plans allow`}
         />
         <Kpi
           label="Invitations open"
-          value={String(organisations.reduce((sum, org) => sum + org.invitations, 0))}
+          value={count(organisations.reduce((sum, org) => sum + org.invitations, 0))}
           note="waiting to be accepted"
         />
-        <Kpi label="Renewing in 60 days" value={String(soon)} note="from their subscriptions" />
+        <Kpi label="Renewing in 60 days" value={count(soon)} note="from their subscriptions" />
       </div>
       <div className="card p0">
         <table>

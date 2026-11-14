@@ -8,17 +8,13 @@ import {
   staffRoleDescriptions,
   staffRoleNames,
 } from "@brawzer/contracts";
-import { Logo } from "@brawzer/ui/brand";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@brawzer/ui/components/dialog";
+import { Mark } from "@brawzer/ui/brand";
+import { Dialog, DialogDescription, DialogTitle } from "@brawzer/ui/components/dialog";
 import {
   Bell,
   Building2,
   ChartColumn,
+  ChevronDown,
   Gauge,
   KeyRound,
   List,
@@ -54,12 +50,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { fetchCustomers, fetchOrganisations } from "@/lib/api/console";
-import { Avatar } from "./ui";
+import { signOut } from "@/lib/session-channel";
+import { Avatar, ConsoleDialogContent } from "./ui";
 
 export interface Staff {
   id: string;
   email: string;
+  /** As they asked to be addressed; older accounts have none. */
+  name: string | null;
   role: StaffRole;
+}
+
+/** What the console calls someone: their name, or the start of their address. */
+export function staffDisplayName(staff: Pick<Staff, "name" | "email">): string {
+  const name = staff.name?.trim();
+  if (name) return name;
+  return staff.email.split("@")[0] ?? staff.email;
 }
 
 const StaffContext = createContext<Staff | null>(null);
@@ -150,6 +156,8 @@ export function AdminShell({ staff, children }: { staff: Staff; children: ReactN
       : key;
   const [searchOpen, setSearchOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const displayName = staffDisplayName(staff);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const groups = useMemo(() => {
     const seen = new Map<string, typeof adminPages>();
@@ -181,21 +189,30 @@ export function AdminShell({ staff, children }: { staff: Staff; children: ReactN
         <div className="adm" data-theme="light">
           <aside className="adm-aside">
             <div className="adm-brand">
-              <Link href="/admin" aria-label="Brawzer admin home" className="inline-flex">
-                <Logo size={22} />
+              <Link href="/admin" aria-label="Brawzer admin home">
+                <Mark size={22} />
+                <span>Brawzer</span>
               </Link>
-              <span>Brawzer</span>
               <small>Admin</small>
             </div>
-            <div className="adm-role" aria-label="Signed in as">
-              <Avatar name={staff.email} size={30} />
-              <div>
-                <b title={staff.email}>{staff.email}</b>
-                <span>
-                  {staffRoleNames[staff.role]} · {staffRoleDescriptions[staff.role]}
-                </span>
-              </div>
-            </div>
+            <button
+              type="button"
+              className="adm-role"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setAccountOpen(true);
+              }}
+            >
+              {/* Spoken around the visible name and role, so the two never disagree. */}
+              <span className="sr-only">Signed in as</span>
+              <Avatar name={displayName} size={30} />
+              <span className="who">
+                <b>{displayName}</b>
+                <span>{staffRoleNames[staff.role]}</span>
+              </span>
+              <span className="sr-only">Your account</span>
+              <ChevronDown aria-hidden="true" width={14} height={14} />
+            </button>
             <nav className="adm-nav" aria-label="Console">
               {groups.map(([group, pages]) => (
                 <div key={group}>
@@ -256,6 +273,7 @@ export function AdminShell({ staff, children }: { staff: Staff; children: ReactN
             alerts={alerts}
             role={staff.role}
           />
+          <AccountDialog open={accountOpen} onOpenChange={setAccountOpen} staff={staff} />
         </div>
       </AlertsContext.Provider>
     </StaffContext.Provider>
@@ -347,7 +365,7 @@ function SearchPalette({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="adm-cmdk p-0">
+      <ConsoleDialogContent className="adm-cmdk w-[min(600px,92vw)] rounded-2xl p-0">
         <DialogTitle className="sr-only">Search</DialogTitle>
         <DialogDescription className="sr-only">
           Customers, organisations and pages, found by typing.
@@ -407,7 +425,7 @@ function SearchPalette({
             })
           )}
         </div>
-      </DialogContent>
+      </ConsoleDialogContent>
     </Dialog>
   );
 }
@@ -427,7 +445,7 @@ function AlertsDrawer({
   const visible = alerts.filter((alert) => canSee(role, alert.page));
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="adm-modal w-[min(560px,96vw)]">
+      <ConsoleDialogContent className="adm-modal w-[min(560px,96vw)]">
         <div className="row">
           <DialogTitle>Alerts for {staffRoleNames[role]}</DialogTitle>
           <button
@@ -475,7 +493,84 @@ function AlertsDrawer({
             ))}
           </ul>
         )}
-      </DialogContent>
+      </ConsoleDialogContent>
+    </Dialog>
+  );
+}
+
+/** Who is signed in, and the ways out: their account, the product, signing out. */
+function AccountDialog({
+  open,
+  onOpenChange,
+  staff,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  staff: Staff;
+}) {
+  const [leaving, setLeaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const displayName = staffDisplayName(staff);
+
+  async function leave() {
+    setProblem(null);
+    setLeaving(true);
+    const result = await signOut("user");
+    if (result.ok) return;
+    setLeaving(false);
+    setProblem(`You’re still signed in. ${result.error.message}`);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <ConsoleDialogContent className="adm-modal w-[min(420px,92vw)]">
+        <div className="row" style={{ gap: 12, alignItems: "center" }}>
+          <Avatar name={displayName} size={44} />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <DialogTitle>{displayName}</DialogTitle>
+            <div className="muted sm" style={{ overflowWrap: "anywhere" }}>
+              {staff.email}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="adm-ib"
+            aria-label="Close"
+            onClick={() => {
+              onOpenChange(false);
+            }}
+          >
+            <X aria-hidden="true" width={16} height={16} />
+          </button>
+        </div>
+        <DialogDescription className="sr-only">
+          Your staff account and the ways out of the console.
+        </DialogDescription>
+        <dl className="kv" style={{ marginTop: 16 }}>
+          <dt>Role</dt>
+          <dd>{staffRoleNames[staff.role]}</dd>
+          <dt>Covers</dt>
+          <dd>{staffRoleDescriptions[staff.role]}</dd>
+        </dl>
+        <div
+          className="sm"
+          style={{ color: "var(--rfg)", minHeight: 16, marginTop: 8 }}
+          role="alert"
+        >
+          {problem ?? ""}
+        </div>
+        <div className="row" style={{ justifyContent: "flex-end", flexWrap: "wrap", marginTop: 6 }}>
+          <Link className="btn" href="/app/account">
+            Account and sign-in
+          </Link>
+          <Link className="btn" href="/app">
+            Back to Brawzer
+          </Link>
+          <button type="button" className="btn dng" disabled={leaving} onClick={() => void leave()}>
+            {leaving ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      </ConsoleDialogContent>
     </Dialog>
   );
 }

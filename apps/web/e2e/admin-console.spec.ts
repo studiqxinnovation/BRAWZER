@@ -32,7 +32,7 @@ test.describe("admin console", () => {
     await page.goto("/admin");
     await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Brawzer admin home" })).toBeVisible();
-    await expect(page.getByLabel("Signed in as")).toContainText("Founder");
+    await expect(page.getByRole("button", { name: /^Signed in as / })).toContainText("Founder");
     await expect(page.getByRole("heading", { name: "Needs you today" })).toBeVisible();
     expect(await wcagViolations(page)).toEqual([]);
 
@@ -112,7 +112,9 @@ test.describe("admin console", () => {
     // Care lands on Customers, not the company overview.
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/customers$/);
-    await expect(page.getByLabel("Signed in as")).toContainText("Customer Care");
+    await expect(page.getByRole("button", { name: /^Signed in as / })).toContainText(
+      "Customer Care",
+    );
     const nav = page.getByRole("navigation", { name: "Console" });
     await expect(nav.getByRole("link", { name: "Team" })).toHaveCount(0);
 

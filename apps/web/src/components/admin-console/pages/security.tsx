@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { blockAddress, fetchThreats, unblockAddress } from "@/lib/api/console";
 import { leaveSignedInArea } from "@/lib/session-channel";
 import { useStaff } from "../shell";
-import { ago, Card, fdt, FormDialog, Kpi, Loading, Pill, ReasonDialog, Tabs } from "../ui";
+import { ago, Card, count, fdt, FormDialog, Kpi, Loading, Pill, ReasonDialog, Tabs } from "../ui";
 import { useAction } from "../use-action";
 
 type Tab = "events" | "blocks" | "staff";
@@ -92,13 +92,13 @@ export function SecurityPage() {
       <div className="g4 grid" style={{ marginBottom: 16 }}>
         <Kpi
           label="Failed sign-ins, 24 h"
-          value={String(data.failed24h)}
-          note={`${String(data.lockedNow)} accounts refused right now`}
+          value={count(data.failed24h)}
+          note={`${count(data.lockedNow)} accounts refused right now`}
           tone={data.lockedNow > 0 ? "dn" : null}
         />
         <Kpi
           label="Blocked addresses"
-          value={String(data.blocked.length)}
+          value={count(data.blocked.length)}
           note="refused at sign-in and sign-up"
         />
         <Kpi
@@ -108,7 +108,7 @@ export function SecurityPage() {
         />
         <Kpi
           label="Staff with a second factor"
-          value={`${String(data.staffWithSecondFactor)} / ${String(data.staffTotal)}`}
+          value={`${count(data.staffWithSecondFactor)} / ${count(data.staffTotal)}`}
           note="must be everyone"
           tone={data.staffWithSecondFactor === data.staffTotal ? "up" : "dn"}
         />
